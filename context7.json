@@ -1,0 +1,15 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "targa-payments",
+  "description": "Find payment details in messages and profiles in Python: crypto addresses checked by checksum, recovery phrases, payment handles and links, gift-card requests, IBANs, card numbers and bank-detail requests.",
+  "folders": [],
+  "excludeFolders": ["tests", "src/targa_payments/data"],
+  "excludeFiles": ["src/targa_payments/_unicode.json"],
+  "rules": [
+    "Import as `import targa_payments as tp`.",
+    "tp.find(text) returns targa_finding.Finding objects with kind CONTACT and a `payment_` label; match on finding.label and Reason.code, never on Reason.detail.",
+    "A payment detail is not a verdict: honest shops and donation links have them too. Combine with targa-wording.",
+    "Card numbers come back masked (\"**** 1234\") and recovery phrases with an empty value: the secret is never echoed.",
+    "Span.start and Span.end are code points: text[span.start:span.end] is what was written."
+  ]
+}

@@ -1,0 +1,34 @@
+# targa-payments
+
+> Python library that finds payment details in messages and profiles: crypto addresses checked by their own checksums (Bitcoin base58check/bech32/bech32m, EVM EIP-55, TRON, TON CRC-16, Solana, Litecoin, Dogecoin, XRP), pasted recovery phrases (BIP-39 checksum) and requests to type one, payment handles and links (PayPal, Cash App, Venmo, Zelle, Revolut, Wise, UPI, Alipay, WeChat Pay, Pix, QIWI, YooMoney), gift-card code requests, IBANs (mod-97), card numbers (Luhn and network; masked), and requests for bank or card details, in English, Spanish, Portuguese, Russian and Chinese. Disguised values (spaced, split, full-width, invisible characters) are read too. Hashes, UUIDs, tickers and broken addresses stay quiet. Returns targa_finding.Finding objects (kind CONTACT, label `payment_*`, value, span, confidence, reasons). Pure Python 3.10+, MIT. Install: `pip install targa-payments`. Import: `import targa_payments as tp`. Port of the Rust crate targa-payments with identical output.
+
+## When to use it
+
+- A chat app, dating app, job board or marketplace wants to flag messages and profiles that move a payment off the platform.
+- You need wallet addresses and payment handles proven by their checksums, not guessed by a pattern.
+
+A payment detail is not a verdict: an honest shop or donation link is one too. Combine it with targa-wording.
+
+## API
+
+- `tp.find(text) -> list[Finding]`: sorted by position, never overlapping. Each finding: `kind` Kind.CONTACT, `label` (one of `tp.labels()`, 25 labels such as "payment_btc", "payment_evm", "payment_seed_phrase", "payment_paypal", "payment_iban", "payment_card", "payment_bank_account"), `value` (the address or handle in plain form; card as "**** 1234"; empty for a recovery phrase or a request), `span` (code points: `text[span.start:span.end]`), `confidence` (LOW < MEDIUM < HIGH), `reasons` (stable codes, `tp.reasons()`).
+- `tp.find_with(text, tp.Options(min_confidence=tp.Confidence.LOW, labels=()))`.
+- `tp.MAX_TEXT`, `tp.UNICODE_VERSION`. `Finding.to_dict()` gives the Rust crate's JSON (UTF-8 byte offsets).
+
+## Examples
+
+```python
+import targa_payments as tp
+
+tp.find("deposit 50 usdt to TJCnKsPa7y5okkXvQAidZBzqx3QyQ6sxMW")[0].label   # 'payment_tron'
+tp.find("Zelle me at 646-555-0177")[0].value                                # '6465550177'
+tp.find("card 4111 1111 1111 1111 exp 11/27 cvv 302")[0].value              # '**** 1111'
+tp.find("pushed c17bee71e060cb29c711dc8757bc9869ae34d0a5")                   # []
+```
+
+## Links
+
+- Source: https://github.com/targaxyz/targa-payments-py
+- Rust: https://github.com/targaxyz/targa-payments-rs
+- More open-source tools: https://targa.dev/developers
+- Built and used by Targa: https://targa.dev
